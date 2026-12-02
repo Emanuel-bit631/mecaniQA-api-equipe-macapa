@@ -216,6 +216,31 @@ public class PecaRepository extends AbstractJdbcRepository<Peca, Long> {
         );
     }
 
+    public boolean estaEmUso(Long id) {
+        if (id == null) {
+            return false;
+        }
+
+        String sql = "SELECT 1 FROM ordem_servico_itens WHERE peca_id = ? "
+                + "UNION ALL SELECT 1 FROM pedido_pecas_itens WHERE peca_id = ? "
+                + "LIMIT 1";
+
+        return executarSQL(
+                sql,
+                false,
+                "Erro ao verificar uso da peça no MySQL.",
+                stmt -> {
+                    stmt.setLong(1, id);
+                    stmt.setLong(2, id);
+                },
+                stmt -> {
+                    try (ResultSet rs = stmt.executeQuery()) {
+                        return rs.next();
+                    }
+                }
+        );
+    }
+
     public List<Peca> getPecas() {
         return findAll();
     }

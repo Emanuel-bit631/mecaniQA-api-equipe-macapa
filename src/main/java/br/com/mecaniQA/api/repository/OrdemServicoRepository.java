@@ -190,6 +190,27 @@ public class OrdemServicoRepository
         excluir(id);
     }
 
+    public boolean temPedidosVinculados(Long id) {
+        if (id == null) {
+            return false;
+        }
+
+        String sql = "SELECT 1 FROM pedidos_pecas "
+                + "WHERE ordem_servico_id = ? LIMIT 1";
+
+        return executarSQL(
+                sql,
+                false,
+                "Erro ao verificar pedidos da ordem de serviço no MySQL.",
+                stmt -> stmt.setLong(1, id),
+                stmt -> {
+                    try (ResultSet rs = stmt.executeQuery()) {
+                        return rs.next();
+                    }
+                }
+        );
+    }
+
     @Override
     public boolean existsById(Long id) {
         if (id == null) {

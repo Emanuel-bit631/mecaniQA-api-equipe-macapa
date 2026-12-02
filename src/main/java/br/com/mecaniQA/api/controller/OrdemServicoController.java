@@ -3,6 +3,7 @@ package br.com.mecaniQA.api.controller;
 import br.com.mecaniQA.api.dto.OrdemServicoRequestDTO;
 import br.com.mecaniQA.api.dto.OrdemServicoResponseDTO;
 import br.com.mecaniQA.api.exception.DadosInvalidosException;
+import br.com.mecaniQA.api.exception.RecursoEmUsoException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.model.StatusOrdemServico;
 import br.com.mecaniQA.api.service.OrdemServicoService;
@@ -133,6 +134,10 @@ public class OrdemServicoController {
 
         } catch (RecursoNaoEncontradoException e) {
             return ResponseEntity.notFound().build();
+
+        } catch (RecursoEmUsoException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(e.getMessage());
 
         } catch (IllegalStateException e) {
             return ResponseEntity.status(

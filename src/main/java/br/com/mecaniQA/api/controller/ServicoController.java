@@ -3,6 +3,7 @@ package br.com.mecaniQA.api.controller;
 
 import br.com.mecaniQA.api.dto.ServicoDTO;
 import br.com.mecaniQA.api.exception.DadosInvalidosException;
+import br.com.mecaniQA.api.exception.RecursoEmUsoException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.service.ServicoService;
 import org.springframework.http.HttpStatus;
@@ -88,12 +89,15 @@ public class ServicoController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+    public ResponseEntity<?> deletar(@PathVariable Long id) {
         try {
             servicoService.deletar(id);
             return ResponseEntity.noContent().build();
         } catch (RecursoNaoEncontradoException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (RecursoEmUsoException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(e.getMessage());
         } catch (IllegalStateException e) {
             return ResponseEntity.status(
                     HttpStatus.INTERNAL_SERVER_ERROR

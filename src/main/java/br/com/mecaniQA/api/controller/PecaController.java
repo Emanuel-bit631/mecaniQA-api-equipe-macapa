@@ -4,6 +4,7 @@ package br.com.mecaniQA.api.controller;
 import br.com.mecaniQA.api.dto.PecaRequestDTO;
 import br.com.mecaniQA.api.dto.PecaResponseDTO;
 import br.com.mecaniQA.api.exception.DadosInvalidosException;
+import br.com.mecaniQA.api.exception.RecursoEmUsoException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.service.PecaService;
 import org.springframework.http.HttpStatus;
@@ -85,12 +86,15 @@ public class PecaController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+    public ResponseEntity<?> deletar(@PathVariable Long id) {
         try {
             pecaService.deletar(id);
             return ResponseEntity.noContent().build();
         } catch (RecursoNaoEncontradoException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (RecursoEmUsoException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(e.getMessage());
         } catch (IllegalStateException e) {
             return ResponseEntity.internalServerError().build();
         }

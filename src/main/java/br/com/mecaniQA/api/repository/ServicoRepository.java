@@ -186,6 +186,27 @@ public class ServicoRepository extends AbstractJdbcRepository<Servico, Long> {
         );
     }
 
+    public boolean estaEmUso(Long id) {
+        if (id == null) {
+            return false;
+        }
+
+        String sql = "SELECT 1 FROM ordem_servico_servicos "
+                + "WHERE servico_id = ? LIMIT 1";
+
+        return executarSQL(
+                sql,
+                false,
+                "Erro ao verificar uso do serviço no MySQL.",
+                stmt -> stmt.setLong(1, id),
+                stmt -> {
+                    try (ResultSet rs = stmt.executeQuery()) {
+                        return rs.next();
+                    }
+                }
+        );
+    }
+
     private int excluir(Long id) {
         if (id == null) {
             return 0;

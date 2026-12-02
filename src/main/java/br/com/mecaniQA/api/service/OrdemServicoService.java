@@ -4,6 +4,7 @@ import br.com.mecaniQA.api.dto.ItemPedidoDTO;
 import br.com.mecaniQA.api.dto.OrdemServicoRequestDTO;
 import br.com.mecaniQA.api.dto.OrdemServicoResponseDTO;
 import br.com.mecaniQA.api.exception.DadosInvalidosException;
+import br.com.mecaniQA.api.exception.RecursoEmUsoException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.mapper.OrdemServicoMapper;
 import br.com.mecaniQA.api.model.ItemPedido;
@@ -99,6 +100,13 @@ public class OrdemServicoService {
         if (!ordemServicoRepository.existsById(id)) {
             throw new RecursoNaoEncontradoException(
                     "Ordem de serviço não encontrada: " + id
+            );
+        }
+
+        if (ordemServicoRepository.temPedidosVinculados(id)) {
+            throw new RecursoEmUsoException(
+                    "Ordem de serviço possui pedidos de peças vinculados; "
+                            + "não pode ser excluída. ID: " + id
             );
         }
 

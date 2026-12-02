@@ -4,6 +4,7 @@ package br.com.mecaniQA.api.service;
 import br.com.mecaniQA.api.dto.PecaRequestDTO;
 import br.com.mecaniQA.api.dto.PecaResponseDTO;
 import br.com.mecaniQA.api.exception.DadosInvalidosException;
+import br.com.mecaniQA.api.exception.RecursoEmUsoException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.model.Peca;
 import br.com.mecaniQA.api.repository.PecaRepository;
@@ -90,6 +91,13 @@ public class PecaService {
     }
 
     public void deletar(Long id) {
+        if (pecaRepository.estaEmUso(id)) {
+            throw new RecursoEmUsoException(
+                    "Peça vinculada a ordem de serviço ou pedido; "
+                            + "não pode ser excluída. ID: " + id
+            );
+        }
+
         if (!pecaRepository.deletar(id)) {
             throw new RecursoNaoEncontradoException(
                     "Peça não encontrada para o ID informado: " + id

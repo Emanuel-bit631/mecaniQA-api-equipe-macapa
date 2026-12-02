@@ -3,6 +3,7 @@ package br.com.mecaniQA.api.service;
 
 import br.com.mecaniQA.api.dto.ServicoDTO;
 import br.com.mecaniQA.api.exception.DadosInvalidosException;
+import br.com.mecaniQA.api.exception.RecursoEmUsoException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.model.Servico;
 import br.com.mecaniQA.api.repository.ServicoRepository;
@@ -91,6 +92,13 @@ public class ServicoService {
         if (!servicoRepository.existsById(id)) {
             throw new RecursoNaoEncontradoException(
                     "Serviço não encontrado para o ID informado: " + id
+            );
+        }
+
+        if (servicoRepository.estaEmUso(id)) {
+            throw new RecursoEmUsoException(
+                    "Serviço vinculado a ordem de serviço; "
+                            + "não pode ser excluído. ID: " + id
             );
         }
 
