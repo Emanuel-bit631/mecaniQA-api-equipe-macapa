@@ -7,7 +7,7 @@ import br.com.mecaniQA.api.exception.DadosInvalidosException;
 import br.com.mecaniQA.api.exception.RecursoEmUsoException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.mapper.OrdemServicoMapper;
-import br.com.mecaniQA.api.model.ItemPedido;
+import br.com.mecaniQA.api.model.ItemOrdemServico;
 import br.com.mecaniQA.api.model.OrdemServico;
 import br.com.mecaniQA.api.model.Peca;
 import br.com.mecaniQA.api.model.Servico;
@@ -87,8 +87,7 @@ public class OrdemServicoService {
         existente.setStatus(dados.getStatus());
         existente.getServicos().clear();
         existente.getServicos().addAll(dados.getServicos());
-        existente.getItensPeca().clear();
-        existente.getItensPeca().addAll(dados.getItensPeca());
+        existente.setItensPeca(dados.getItensPeca());
 
         OrdemServico salva = ordemServicoRepository.save(existente);
 
@@ -190,7 +189,7 @@ public class OrdemServicoService {
 
         ordem.setServicos(servicos);
 
-        List<ItemPedido> itensPeca = new ArrayList<>();
+        List<ItemOrdemServico> itensPeca = new ArrayList<>();
 
         if (dto.getItensPeca() != null) {
             for (ItemPedidoDTO itemDTO : dto.getItensPeca()) {
@@ -228,7 +227,7 @@ public class OrdemServicoService {
                 }
 
                 itensPeca.add(
-                        new ItemPedido(
+                        new ItemOrdemServico(
                                 peca,
                                 itemDTO.getQuantidade(),
                                 preco

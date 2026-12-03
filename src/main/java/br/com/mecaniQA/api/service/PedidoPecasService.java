@@ -6,7 +6,7 @@ import br.com.mecaniQA.api.dto.PedidoPecaResponseDTO;
 import br.com.mecaniQA.api.exception.DadosInvalidosException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.mapper.PedidoPecaMapper;
-import br.com.mecaniQA.api.model.ItemPedido;
+import br.com.mecaniQA.api.model.ItemPedidoPecas;
 import br.com.mecaniQA.api.model.OrdemServico;
 import br.com.mecaniQA.api.model.Peca;
 import br.com.mecaniQA.api.model.PedidoPecas;
@@ -71,7 +71,7 @@ public class PedidoPecasService {
                                 + dto.getOrdemServicoId()
                 ));
 
-        List<ItemPedido> itens = criarItens(dto.getItens());
+        List<ItemPedidoPecas> itens = criarItens(dto.getItens());
 
         PedidoPecas pedido = new PedidoPecas();
         pedido.setOrdemServico(ordemServico);
@@ -98,7 +98,7 @@ public class PedidoPecasService {
             );
         }
 
-        List<ItemPedido> novosItens = criarItens(novosItensDTO);
+        List<ItemPedidoPecas> novosItens = criarItens(novosItensDTO);
         pedido.adicionarItens(novosItens);
 
         PedidoPecas atualizado = pedidoRepository.save(pedido);
@@ -139,14 +139,14 @@ public class PedidoPecasService {
         pedidoRepository.deleteById(id);
     }
 
-    private List<ItemPedido> criarItens(List<ItemPedidoDTO> itensDTO) {
+    private List<ItemPedidoPecas> criarItens(List<ItemPedidoDTO> itensDTO) {
         if (itensDTO == null || itensDTO.isEmpty()) {
             throw new DadosInvalidosException(
                     "Informe pelo menos um item de peça para o pedido."
             );
         }
 
-        List<ItemPedido> itens = new ArrayList<>();
+        List<ItemPedidoPecas> itens = new ArrayList<>();
 
         for (ItemPedidoDTO itemDTO : itensDTO) {
             if (itemDTO == null
@@ -180,7 +180,7 @@ public class PedidoPecasService {
                 );
             }
 
-            itens.add(new ItemPedido(
+            itens.add(new ItemPedidoPecas(
                     peca,
                     itemDTO.getQuantidade(),
                     preco
