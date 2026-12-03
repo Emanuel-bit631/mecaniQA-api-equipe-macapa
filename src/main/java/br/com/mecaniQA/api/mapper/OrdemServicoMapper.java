@@ -1,5 +1,7 @@
 package br.com.mecaniQA.api.mapper;
 
+import org.springframework.stereotype.Component;
+
 import br.com.mecaniQA.api.dto.ItemPedidoDTO;
 import br.com.mecaniQA.api.dto.OrdemServicoResponseDTO;
 import br.com.mecaniQA.api.dto.ServicoDTO;
@@ -10,9 +12,10 @@ import br.com.mecaniQA.api.model.Servico;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class OrdemServicoMapper {
 
-    public static OrdemServicoResponseDTO toDTO(OrdemServico entity) {
+    public OrdemServicoResponseDTO toDTO(OrdemServico entity) {
         if (entity == null) {
             return null;
         }

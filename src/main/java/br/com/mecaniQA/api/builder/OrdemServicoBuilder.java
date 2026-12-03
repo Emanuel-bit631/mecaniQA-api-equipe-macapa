@@ -1,6 +1,6 @@
 package br.com.mecaniQA.api.builder;
 
-import br.com.mecaniQA.api.model.ItemPedido;
+import br.com.mecaniQA.api.model.ItemOrdemServico;
 import br.com.mecaniQA.api.model.OrdemServico;
 import br.com.mecaniQA.api.model.Servico;
 import br.com.mecaniQA.api.model.StatusOrdemServico;
@@ -14,7 +14,7 @@ public class OrdemServicoBuilder {
     private String veiculo;
     private StatusOrdemServico status = StatusOrdemServico.ABERTO;
     private List<Servico> servicos = new ArrayList<>();
-    private List<ItemPedido> itensPeca = new ArrayList<>();
+    private List<ItemOrdemServico> itensPeca = new ArrayList<>();
 
     public OrdemServicoBuilder(){
     }
@@ -55,14 +55,14 @@ public class OrdemServicoBuilder {
         return this;
     }
 
-    public OrdemServicoBuilder adicionarItemPeca(ItemPedido item){
+    public OrdemServicoBuilder adicionarItemPeca(ItemOrdemServico item){
         if(item != null){
             this.itensPeca.add(item);
         }
         return this;
     }
 
-    public OrdemServicoBuilder comItensPeca(List<ItemPedido> itensPeca){
+    public OrdemServicoBuilder comItensPeca(List<ItemOrdemServico> itensPeca){
         if(itensPeca != null){
             this.itensPeca = itensPeca;
         }

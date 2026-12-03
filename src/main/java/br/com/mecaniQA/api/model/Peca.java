@@ -2,28 +2,71 @@
 package br.com.mecaniQA.api.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "pecas")
 public class Peca {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "nome", nullable = false, length = 150)
     private String nome;
+
+    @Column(name = "codigo_barras", nullable = false, length = 100)
     private String codigoBarras;
+
+    @Column(name = "fornecedor_marca", nullable = false, length = 150)
     private String fornecedorMarca;
+
+    @Column(name = "quantidade_estoque", nullable = false)
     private Integer quantidadeEstoque;
+
+    @Column(name = "preco_custo", nullable = false,
+            columnDefinition = "DECIMAL(12,2)")
     private Double precoCusto;
+
+    @Column(name = "preco_venda", nullable = false,
+            columnDefinition = "DECIMAL(12,2)")
     private Double precoVenda;
 
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @Column(name = "data_cadastro", nullable = false, updatable = false)
     private LocalDateTime dataCadastro;
 
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    @Column(name = "data_ultima_atualizacao", nullable = false)
     private LocalDateTime dataUltimaAtualizacao;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "categoria", nullable = false, length = 40)
     private CategoriaPeca categoria;
+
+    @Column(name = "tamanho", length = 100)
     private String tamanho;
+
+    @Column(name = "cor", length = 100)
     private String cor;
 
     public Peca() {
+    }
+
+    @PrePersist
+    void aoCadastrar() {
+        LocalDateTime agora = LocalDateTime.now();
+        dataCadastro = agora;
+        dataUltimaAtualizacao = agora;
     }
 
     public Peca(Long id, String nome, String codigoBarras, String fornecedorMarca, Integer quantidadeEstoque, Double precoCusto, Double precoVenda, LocalDateTime dataCadastro, LocalDateTime dataUltimaAtualizacao, CategoriaPeca categoria) {

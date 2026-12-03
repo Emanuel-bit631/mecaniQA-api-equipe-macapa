@@ -1,16 +1,45 @@
 
 package br.com.mecaniQA.api.model;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Table;
+
 import java.util.List;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 
+@Entity
+@Table(name = "pedidos_pecas")
 public class PedidoPecas {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long ordemServicoId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "ordem_servico_id", nullable = false)
+    private OrdemServico ordemServico;
+
+    @Column(name = "data_pedido", nullable = false)
     private LocalDateTime dataPedido;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 40)
     private StatusPedido status;
-    private List<ItemPedido> itens;
+
+    @OneToMany(mappedBy = "pedido",
+            cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ItemPedidoPecas> itens;
 
     public PedidoPecas(){
         this.dataPedido = LocalDateTime.now();
@@ -18,11 +47,12 @@ public class PedidoPecas {
         this.itens = new ArrayList<>();
     }
 
-    public PedidoPecas(Long id, LocalDateTime dataPedido, StatusPedido status, List<ItemPedido> itens){
+    public PedidoPecas(Long id, LocalDateTime dataPedido, StatusPedido status, List<ItemPedidoPecas> itens){
         this.id = id;
         this.dataPedido = dataPedido != null? dataPedido: LocalDateTime.now();
         this.status = status != null? status: StatusPedido.ORCANDO;
-        this.itens = itens != null? itens: new ArrayList<>();
+        this.itens = new ArrayList<>();
+        setItens(itens);
     }
 
     public Long getId(){
@@ -33,12 +63,12 @@ public class PedidoPecas {
         this.id = id;
     }
 
-    public Long getOrdemServicoId(){
-        return ordemServicoId;
+    public OrdemServico getOrdemServico(){
+        return ordemServico;
     }
 
-    public void setOrdemServicoId(Long ordemServicoId){
-        this.ordemServicoId = ordemServicoId;
+    public void setOrdemServico(OrdemServico ordemServico){
+        this.ordemServico = ordemServico;
     }
 
     public LocalDateTime getDataPedido(){
@@ -57,12 +87,16 @@ public class PedidoPecas {
         this.status = status;
     }
 
-    public List<ItemPedido> getItens(){
+    public List<ItemPedidoPecas> getItens(){
         return itens;
     }
 
-    public void setItens(java.util.List<ItemPedido> itens){
-        this.itens = itens;
+    // Substitui o conteúdo (sem trocar a lista) para o orphanRemoval apagar os itens antigos.
+    public void setItens(List<ItemPedidoPecas> novosItens){
+        this.itens.clear();
+        if (novosItens != null) {
+            adicionarItens(novosItens);
+        }
     }
 
     public Double getValorTotal(){
@@ -75,19 +109,16 @@ public class PedidoPecas {
         return total;
     }
 
-    public void adicionarItem(ItemPedido item) {
-        if (this.itens == null) {
-            this.itens = new ArrayList<>();
-        }
+    public void adicionarItem(ItemPedidoPecas item) {
         if (item != null) {
+            item.setPedido(this);
             this.itens.add(item);
         }
     }
 
-    public void adicionarItens(List<ItemPedido> novosItens) {
-        if (this.itens == null) {
-            this.itens = new ArrayList<>();
+    public void adicionarItens(List<ItemPedidoPecas> novosItens) {
+        for (ItemPedidoPecas item : novosItens) {
+            adicionarItem(item);
         }
-        this.itens.addAll(novosItens);
     }
 }
