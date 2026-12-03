@@ -3,7 +3,7 @@
   "info": {
     "_postman_id": "0e65e50d-5ade-4088-b820-05cf9d5af4a6",
     "name": "MecaniQA - Avaliação Final (Postman Collection)",
-    "description": "Collection de testes completa com as 8 User Stories configuradas para a avaliação final da API MecâniQA.",
+    "description": "Collection de testes da API MecâniQA: User Stories da OAT 1 (peças e serviços) e da OAT 2 (ordens de serviço e pedidos de peças). Execute em ordem, com o banco criado pelo script_mecaniqa.sql.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "48088728",
     "_collection_link": "https://go.postman.co/collection/48088728-0e65e50d-5ade-4088-b820-05cf9d5af4a6?source=collection_link"
@@ -38,7 +38,19 @@
             },
             "description": "US01: Cadastro de nova Peça informando todos os dados e categoria."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"pecaId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "US02 - Listar Todas as Peças",
@@ -57,7 +69,18 @@
             },
             "description": "US02: Listar todas as Peças cadastradas no catálogo."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "US02 - Buscar Peça por ID",
@@ -65,19 +88,30 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/pecas/1",
+              "raw": "{{base_url}}/api/pecas/{{pecaId}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "pecas",
-                "1"
+                "{{pecaId}}"
               ]
             },
             "description": "US02: Buscar uma peça específica pelo seu código/ID único."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "US03 - Atualizar Peça do Catálogo",
@@ -94,19 +128,30 @@
               "raw": "{\n  \"codigoBarras\": \"7891234567890\",\n  \"fornecedorMarca\": \"Bosch Premium\",\n  \"quantidadeEstoque\": 15,\n  \"precoCusto\": 55.0,\n  \"precoVenda\": 120.0,\n  \"categoria\": \"MOTOR\"\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/pecas/1",
+              "raw": "{{base_url}}/api/pecas/{{pecaId}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "pecas",
-                "1"
+                "{{pecaId}}"
               ]
             },
             "description": "US03: Atualizar preços e quantidade de estoque de uma peça existente."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "US04 - Excluir Peça do Catálogo",
@@ -114,19 +159,30 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/pecas/1",
+              "raw": "{{base_url}}/api/pecas/{{pecaId}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "pecas",
-                "1"
+                "{{pecaId}}"
               ]
             },
             "description": "US04: Excluir o registro de uma peça obsoleta."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -159,7 +215,19 @@
             },
             "description": "US05: Cadastro de novo Serviço informando nome, tempo estimado e custo."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"servicoId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "US06 - Listar Todos os Serviços",
@@ -178,7 +246,18 @@
             },
             "description": "US06: Listar catálogo completo de Serviços disponíveis."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "US06 - Buscar Serviço por ID",
@@ -186,19 +265,30 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/servicos/1",
+              "raw": "{{base_url}}/api/servicos/{{servicoId}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "servicos",
-                "1"
+                "{{servicoId}}"
               ]
             },
             "description": "US06: Buscar um serviço específico pelo seu ID."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "US07 - Atualizar Serviço do Catálogo",
@@ -215,19 +305,30 @@
               "raw": "{\n  \"nome\": \"Troca de Óleo Sintético Completa\",\n  \"tempoEstimadoMinutos\": 45,\n  \"custoTabelado\": 180.0\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/servicos/1",
+              "raw": "{{base_url}}/api/servicos/{{servicoId}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "servicos",
-                "1"
+                "{{servicoId}}"
               ]
             },
             "description": "US07: Alterar tempo estimado e custo tabelado de um serviço cadastrado."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "US08 - Excluir Serviço do Catálogo",
@@ -235,19 +336,30 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/servicos/1",
+              "raw": "{{base_url}}/api/servicos/{{servicoId}}",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "servicos",
-                "1"
+                "{{servicoId}}"
               ]
             },
             "description": "US08: Remover um serviço do catálogo."
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -255,24 +367,78 @@
       "name": "Gestão de Ordem de Serviço",
       "item": [
         {
-          "name": "Criar Ordem de Serviço",
+          "name": "US01 - Criar Ordem de Serviço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"ordemServicoId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": ""
+              "raw": "{{base_url}}/ordens-servico",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens-servico"
+              ]
+            },
+            "description": "OAT 2 - US01: cria uma OS com o serviço 1 e a peça 1 do script_mecaniqa.sql.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": \"João Silva\",\n  \"veiculo\": \"Gol 2015 - ABC1D23\",\n  \"status\": \"ABERTO\",\n  \"servicosIds\": [\n    1\n  ],\n  \"itensPeca\": [\n    {\n      \"pecaId\": 1,\n      \"quantidade\": 2\n    }\n  ]\n}"
             }
           },
           "response": []
         },
         {
-          "name": "Modificar Status da Ordem de Serviço",
+          "name": "US02 - Modificar Status da Ordem de Serviço",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
+            "method": "PUT",
             "header": [],
             "url": {
-              "raw": ""
-            }
+              "raw": "{{base_url}}/ordens-servico/{{ordemServicoId}}/status?status=EM_EXECUCAO",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ordens-servico",
+                "{{ordemServicoId}}",
+                "status"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "EM_EXECUCAO"
+                }
+              ]
+            },
+            "description": "OAT 2 - US02: altera o status da OS criada (ABERTO, PENDENTE_DE_PAGAMENTO, PAGO, EM_EXECUCAO, EXECUTADO)."
           },
           "response": []
         }
@@ -282,34 +448,120 @@
       "name": "Gestão de Pedido de Peças",
       "item": [
         {
-          "name": "Criar um Pedido de Peças",
+          "name": "US03 - Criar um Pedido de Peças",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"pedidoId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": ""
+              "raw": "{{base_url}}/pedidos-pecas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos-pecas"
+              ]
+            },
+            "description": "OAT 2 - US03: cria um pedido de peças vinculado à OS criada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ordemServicoId\": {{ordemServicoId}},\n  \"itens\": [\n    {\n      \"pecaId\": 1,\n      \"quantidade\": 2\n    }\n  ]\n}"
             }
           },
           "response": []
         },
         {
-          "name": "Adicionar peças a um pedido existente",
+          "name": "US04 - Adicionar peças a um pedido existente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": ""
+              "raw": "{{base_url}}/pedidos-pecas/{{pedidoId}}/itens",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos-pecas",
+                "{{pedidoId}}",
+                "itens"
+              ]
+            },
+            "description": "OAT 2 - US04: adiciona itens a um pedido com status ORCANDO.",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"pecaId\": 1,\n    \"quantidade\": 3\n  }\n]"
             }
           },
           "response": []
         },
         {
-          "name": "Modificar o status do Pedido",
+          "name": "US05 - Modificar o status do Pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": {
-            "method": "GET",
-            "header": [],
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": ""
+              "raw": "{{base_url}}/pedidos-pecas/{{pedidoId}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pedidos-pecas",
+                "{{pedidoId}}",
+                "status"
+              ]
+            },
+            "description": "OAT 2 - US05: altera o status do pedido (ORCANDO, PENDENTE_DE_PAGAMENTO, PAGO_FATURADO, ENTREGUE).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PAGO_FATURADO\"\n}"
             }
           },
           "response": []
@@ -321,6 +573,22 @@
     {
       "key": "base_url",
       "value": "http://localhost:8080"
+    },
+    {
+      "key": "pecaId",
+      "value": ""
+    },
+    {
+      "key": "servicoId",
+      "value": ""
+    },
+    {
+      "key": "ordemServicoId",
+      "value": ""
+    },
+    {
+      "key": "pedidoId",
+      "value": ""
     }
   ]
 }
