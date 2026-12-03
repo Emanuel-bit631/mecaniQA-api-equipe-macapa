@@ -4,8 +4,6 @@ import br.com.mecaniQA.api.dto.ItemPedidoDTO;
 import br.com.mecaniQA.api.dto.PedidoPecaRequestDTO;
 import br.com.mecaniQA.api.dto.PedidoPecaResponseDTO;
 import br.com.mecaniQA.api.dto.PedidoPecaStatusDTO;
-import br.com.mecaniQA.api.exception.DadosInvalidosException;
-import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.model.StatusPedido;
 import br.com.mecaniQA.api.service.PedidoPecasService;
 import org.springframework.http.HttpStatus;
@@ -26,123 +24,48 @@ public class PedidoPecaController {
     }
 
     @PostMapping
-    public ResponseEntity<?> criar(
+    public ResponseEntity<PedidoPecaResponseDTO> criar(
             @RequestBody PedidoPecaRequestDTO dto) {
-        try {
-            PedidoPecaResponseDTO salvo =
-                    pedidoPecasService.cadastrar(dto);
-
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(salvo);
-
-        } catch (DadosInvalidosException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-
-        } catch (RecursoNaoEncontradoException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(e.getMessage());
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(
-                            HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Erro ao cadastrar pedido de peças no MySQL.");
-        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(pedidoPecasService.cadastrar(dto));
     }
 
     @PostMapping("/{id}/itens")
-    public ResponseEntity<?> adicionarItens(
+    public ResponseEntity<PedidoPecaResponseDTO> adicionarItens(
             @PathVariable Long id,
             @RequestBody List<ItemPedidoDTO> novosItensDTO) {
-        try {
-            return ResponseEntity.ok(
-                    pedidoPecasService.adicionarItens(id, novosItensDTO)
-            );
-
-        } catch (DadosInvalidosException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-
-        } catch (RecursoNaoEncontradoException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(e.getMessage());
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(
-                            HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Erro ao adicionar itens ao pedido de peças.");
-        }
+        return ResponseEntity.ok(
+                pedidoPecasService.adicionarItens(id, novosItensDTO)
+        );
     }
 
     @GetMapping
-    public ResponseEntity<?> listar() {
-        try {
-            List<PedidoPecaResponseDTO> pedidos =
-                    pedidoPecasService.listar();
-
-            return ResponseEntity.ok(pedidos);
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(
-                            HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Erro ao listar pedidos de peças no MySQL.");
-        }
+    public ResponseEntity<List<PedidoPecaResponseDTO>> listar() {
+        return ResponseEntity.ok(pedidoPecasService.listar());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> buscarPorId(
+    public ResponseEntity<PedidoPecaResponseDTO> buscarPorId(
             @PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(pedidoPecasService.buscarPorId(id));
-
-        } catch (RecursoNaoEncontradoException e) {
-            return ResponseEntity.notFound().build();
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(
-                            HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Erro ao buscar pedido de peças no MySQL.");
-        }
+        return ResponseEntity.ok(pedidoPecasService.buscarPorId(id));
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<?> atualizarStatus(
+    public ResponseEntity<PedidoPecaResponseDTO> atualizarStatus(
             @PathVariable Long id,
             @RequestBody PedidoPecaStatusDTO statusDTO) {
-        try {
-            StatusPedido status = statusDTO == null
-                    ? null
-                    : statusDTO.getStatus();
+        StatusPedido status = statusDTO == null
+                ? null
+                : statusDTO.getStatus();
 
-            return ResponseEntity.ok(
-                    pedidoPecasService.atualizarStatus(id, status)
-            );
-
-        } catch (DadosInvalidosException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-
-        } catch (RecursoNaoEncontradoException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(e.getMessage());
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(
-                            HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Erro ao atualizar status do pedido de peças.");
-        }
+        return ResponseEntity.ok(
+                pedidoPecasService.atualizarStatus(id, status)
+        );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deletar(@PathVariable Long id) {
-        try {
-            pedidoPecasService.deletar(id);
-            return ResponseEntity.noContent().build();
-
-        } catch (RecursoNaoEncontradoException e) {
-            return ResponseEntity.notFound().build();
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(
-                            HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Erro ao excluir pedido de peças no MySQL.");
-        }
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+        pedidoPecasService.deletar(id);
+        return ResponseEntity.noContent().build();
     }
 }

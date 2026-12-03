@@ -6,16 +6,27 @@ import br.com.mecaniQA.api.exception.DadosInvalidosException;
 import br.com.mecaniQA.api.exception.RecursoEmUsoException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.model.Servico;
+import br.com.mecaniQA.api.repository.OrdemServicoRepository;
 import br.com.mecaniQA.api.repository.ServicoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class ServicoService {
 
-    private final ServicoRepository servicoRepository =
-            ServicoRepository.getInstance();
+    private final ServicoRepository servicoRepository;
+    private final OrdemServicoRepository ordemServicoRepository;
+
+    public ServicoService(ServicoRepository servicoRepository,
+                          OrdemServicoRepository ordemServicoRepository) {
+        this.servicoRepository = servicoRepository;
+        this.ordemServicoRepository = ordemServicoRepository;
+    }
 
     public List<ServicoDTO> listarTodos() {
         return servicoRepository.findAll()
@@ -32,6 +43,7 @@ public class ServicoService {
                 ));
     }
 
+    @Transactional
     public ServicoDTO cadastrar(ServicoDTO dto) {
         if (dto == null) {
             throw new DadosInvalidosException(
@@ -50,6 +62,7 @@ public class ServicoService {
         return paraDTO(servicoRepository.save(servico));
     }
 
+    @Transactional
     public ServicoDTO atualizar(Long id, ServicoDTO dto) {
         if (dto == null) {
             throw new DadosInvalidosException(
@@ -85,9 +98,12 @@ public class ServicoService {
             );
         }
 
-        return paraDTO(servicoRepository.update(existente));
+        existente.setDataUltimaAtualizacao(LocalDateTime.now());
+
+        return paraDTO(servicoRepository.save(existente));
     }
 
+    @Transactional
     public void deletar(Long id) {
         if (!servicoRepository.existsById(id)) {
             throw new RecursoNaoEncontradoException(
@@ -95,7 +111,7 @@ public class ServicoService {
             );
         }
 
-        if (servicoRepository.estaEmUso(id)) {
+        if (ordemServicoRepository.existsByServicos_Id(id)) {
             throw new RecursoEmUsoException(
                     "Serviço vinculado a ordem de serviço; "
                             + "não pode ser excluído. ID: " + id

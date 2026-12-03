@@ -7,6 +7,7 @@ import br.com.mecaniQA.api.exception.DadosInvalidosException;
 import br.com.mecaniQA.api.exception.RecursoNaoEncontradoException;
 import br.com.mecaniQA.api.mapper.PedidoPecaMapper;
 import br.com.mecaniQA.api.model.ItemPedido;
+import br.com.mecaniQA.api.model.OrdemServico;
 import br.com.mecaniQA.api.model.Peca;
 import br.com.mecaniQA.api.model.PedidoPecas;
 import br.com.mecaniQA.api.model.StatusPedido;
@@ -14,38 +15,48 @@ import br.com.mecaniQA.api.repository.OrdemServicoRepository;
 import br.com.mecaniQA.api.repository.PecaRepository;
 import br.com.mecaniQA.api.repository.PedidoPecasRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class PedidoPecasService {
 
-    private final PedidoPecasRepository pedidoRepository =
-            PedidoPecasRepository.getInstance();
+    private final PedidoPecasRepository pedidoRepository;
+    private final OrdemServicoRepository ordemServicoRepository;
+    private final PecaRepository pecaRepository;
+    private final PedidoPecaMapper pedidoPecaMapper;
 
-    private final OrdemServicoRepository ordemServicoRepository =
-            OrdemServicoRepository.getInstance();
-
-    private final PecaRepository pecaRepository =
-            PecaRepository.getInstance();
+    public PedidoPecasService(
+            PedidoPecasRepository pedidoRepository,
+            OrdemServicoRepository ordemServicoRepository,
+            PecaRepository pecaRepository,
+            PedidoPecaMapper pedidoPecaMapper) {
+        this.pedidoRepository = pedidoRepository;
+        this.ordemServicoRepository = ordemServicoRepository;
+        this.pecaRepository = pecaRepository;
+        this.pedidoPecaMapper = pedidoPecaMapper;
+    }
 
     public List<PedidoPecaResponseDTO> listar() {
         return pedidoRepository.findAll()
                 .stream()
-                .map(PedidoPecaMapper::toDTO)
+                .map(pedidoPecaMapper::toDTO)
                 .toList();
     }
 
     public PedidoPecaResponseDTO buscarPorId(Long id) {
         return pedidoRepository.findById(id)
-                .map(PedidoPecaMapper::toDTO)
+                .map(pedidoPecaMapper::toDTO)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Pedido de peças não encontrado: " + id
                 ));
     }
 
+    @Transactional
     public PedidoPecaResponseDTO cadastrar(PedidoPecaRequestDTO dto) {
         if (dto == null || dto.getOrdemServicoId() == null) {
             throw new DadosInvalidosException(
@@ -53,24 +64,25 @@ public class PedidoPecasService {
             );
         }
 
-        if (ordemServicoRepository.findById(dto.getOrdemServicoId()).isEmpty()) {
-            throw new RecursoNaoEncontradoException(
-                    "Ordem de serviço não encontrada: "
-                            + dto.getOrdemServicoId()
-            );
-        }
+        OrdemServico ordemServico = ordemServicoRepository
+                .findById(dto.getOrdemServicoId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Ordem de serviço não encontrada: "
+                                + dto.getOrdemServicoId()
+                ));
 
         List<ItemPedido> itens = criarItens(dto.getItens());
 
         PedidoPecas pedido = new PedidoPecas();
-        pedido.setOrdemServicoId(dto.getOrdemServicoId());
+        pedido.setOrdemServico(ordemServico);
         pedido.setDataPedido(LocalDateTime.now());
         pedido.setStatus(StatusPedido.ORCANDO);
         pedido.setItens(itens);
 
-        return PedidoPecaMapper.toDTO(pedidoRepository.save(pedido));
+        return pedidoPecaMapper.toDTO(pedidoRepository.save(pedido));
     }
 
+    @Transactional
     public PedidoPecaResponseDTO adicionarItens(
             Long id, List<ItemPedidoDTO> novosItensDTO) {
 
@@ -89,11 +101,12 @@ public class PedidoPecasService {
         List<ItemPedido> novosItens = criarItens(novosItensDTO);
         pedido.adicionarItens(novosItens);
 
-        PedidoPecas atualizado = pedidoRepository.update(pedido);
+        PedidoPecas atualizado = pedidoRepository.save(pedido);
 
-        return PedidoPecaMapper.toDTO(atualizado);
+        return pedidoPecaMapper.toDTO(atualizado);
     }
 
+    @Transactional
     public PedidoPecaResponseDTO atualizarStatus(
             Long id, StatusPedido status) {
 
@@ -110,11 +123,12 @@ public class PedidoPecasService {
 
         pedido.setStatus(status);
 
-        PedidoPecas atualizado = pedidoRepository.update(pedido);
+        PedidoPecas atualizado = pedidoRepository.save(pedido);
 
-        return PedidoPecaMapper.toDTO(atualizado);
+        return pedidoPecaMapper.toDTO(atualizado);
     }
 
+    @Transactional
     public void deletar(Long id) {
         if (!pedidoRepository.existsById(id)) {
             throw new RecursoNaoEncontradoException(

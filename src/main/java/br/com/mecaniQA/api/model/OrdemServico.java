@@ -1,14 +1,52 @@
 package br.com.mecaniQA.api.model;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
+
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "ordens_servico")
 public class OrdemServico {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "cliente", nullable = false, length = 150)
     private String cliente;
+
+    @Column(name = "veiculo", nullable = false, length = 150)
     private String veiculo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 40)
     private StatusOrdemServico status;
+
+    @ManyToMany
+    @JoinTable(
+            name = "ordem_servico_servicos",
+            joinColumns = @JoinColumn(name = "ordem_servico_id"),
+            inverseJoinColumns = @JoinColumn(name = "servico_id")
+    )
     private List<Servico> servicos;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "ordem_servico_itens",
+            joinColumns = @JoinColumn(name = "ordem_servico_id")
+    )
     private List<ItemPedido> itensPeca;
 
     public OrdemServico(){

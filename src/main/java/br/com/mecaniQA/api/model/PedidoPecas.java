@@ -1,15 +1,47 @@
 
 package br.com.mecaniQA.api.model;
 
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
 import java.util.List;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 
+@Entity
+@Table(name = "pedidos_pecas")
 public class PedidoPecas {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long ordemServicoId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "ordem_servico_id", nullable = false)
+    private OrdemServico ordemServico;
+
+    @Column(name = "data_pedido", nullable = false)
     private LocalDateTime dataPedido;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 40)
     private StatusPedido status;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "pedido_pecas_itens",
+            joinColumns = @JoinColumn(name = "pedido_id")
+    )
     private List<ItemPedido> itens;
 
     public PedidoPecas(){
@@ -33,12 +65,12 @@ public class PedidoPecas {
         this.id = id;
     }
 
-    public Long getOrdemServicoId(){
-        return ordemServicoId;
+    public OrdemServico getOrdemServico(){
+        return ordemServico;
     }
 
-    public void setOrdemServicoId(Long ordemServicoId){
-        this.ordemServicoId = ordemServicoId;
+    public void setOrdemServico(OrdemServico ordemServico){
+        this.ordemServico = ordemServico;
     }
 
     public LocalDateTime getDataPedido(){
