@@ -47,6 +47,13 @@ public class GlobalExceptionHandler {
                 "Erro ao acessar o banco de dados MySQL.");
     }
 
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, Object>> estadoInvalido(
+            IllegalStateException e) {
+        return resposta(HttpStatus.INTERNAL_SERVER_ERROR,
+                "Erro interno ao processar a requisição.");
+    }
+
     private ResponseEntity<Map<String, Object>> resposta(
             HttpStatus status, String mensagem) {
         Map<String, Object> corpo = new LinkedHashMap<>();
